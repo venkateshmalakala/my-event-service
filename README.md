@@ -26,40 +26,44 @@ Run the following command to build and start all services:
 ```bash
 docker-compose up --build
 Wait until you see the log: Consumer waiting for messages...
+```
 
-2. Trigger an Event (Test the API)
+### 2. Trigger an Event (Test the API)
 Open a new terminal and run:
 
-Bash
+```bash
 curl -X POST http://localhost:3000/events/publish \
   -H "Content-Type: application/json" \
   -d '{"event_type": "USER_SIGNUP", "payload": {"user_id": 101, "email": "test@example.com"}}'
-Expected Output:
+  ```
+### Expected Output:
 
 API: {"status":"Accepted", "event_id":"..."}
 
 Consumer Logs: Processing Event: USER_SIGNUP
 
-🧪 Automated Testing
+### 🧪 Automated Testing
 Unit Tests (Jest)
 Tests the Producer logic in isolation by mocking RabbitMQ.
 
-Bash
+```bash
 cd tests
 npm install
 npx jest producer.test.js
-Integration Tests
+```
+### Integration Tests
 Verifies the full flow (Producer -> Queue -> Consumer) against the running Docker containers.
 
-Bash
+```bash
 # Ensure 'docker-compose up' is running first!
 cd tests
 node integration.test.js
-🛠️ Design Decisions & Resilience
-1. Asynchronous Processing
+```
+## 🛠️ Design Decisions & Resilience
+### 1. Asynchronous Processing
 We use RabbitMQ to decouple the API from the processing logic. This allows the API to respond instantly (202 Accepted) even if the processing takes time.
 
-2. Retry Mechanism (Exponential Backoff)
+### 2. Retry Mechanism (Exponential Backoff)
 If the Consumer fails to process a message (e.g., database glitch), it does not crash.
 
 It waits (1s, 2s, 4s...).
@@ -68,10 +72,10 @@ It increments a retry counter in the message headers.
 
 It re-queues the message.
 
-3. Dead-Letter Queue (DLQ)
+### 3. Dead-Letter Queue (DLQ)
 If a message fails processing 3 times, it is rejected and automatically moved to the notifications_dlq. This prevents "poison messages" from blocking the queue forever and allows developers to inspect failed data later.
 
-📂 Project Structure
+## 📂 Project Structure
 my-event-service/
 ├── docker-compose.yml       # Orchestrates RabbitMQ, Producer, and Consumer
 ├── .env                     # Configuration (Queue names, Hosts)
