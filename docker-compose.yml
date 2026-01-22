@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # 1. The Message Queue (RabbitMQ)
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"   # App connection
+      - "15672:15672" # Browser Dashboard
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 2. The Producer (Your API)
+  producer:
+    build: ./src/producer
+    ports:
+      - "3000:3000"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq
+      - QUEUE_NAME=notifications_queue
+      - DLQ_NAME=notifications_dlq  # <--- THIS IS THE NEW LINE
+
+  # 3. The Consumer (Your Worker)
+  consumer:
+    build: ./src/consumer
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      - RABBITMQ_URL=amqp://rabbitmq
+      - QUEUE_NAME=notifications_queue
+      - DLQ_NAME=notifications_dlq
