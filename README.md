@@ -76,6 +76,7 @@ It re-queues the message.
 If a message fails processing 3 times, it is rejected and automatically moved to the notifications_dlq. This prevents "poison messages" from blocking the queue forever and allows developers to inspect failed data later.
 
 ## 📂 Project Structure
+```bash
 my-event-service/
 ├── docker-compose.yml       # Orchestrates RabbitMQ, Producer, and Consumer
 ├── .env                     # Configuration (Queue names, Hosts)
@@ -83,3 +84,4 @@ my-event-service/
 │   ├── producer/            # Express.js API
 │   └── consumer/            # Worker script (Amqplib)
 └── tests/                   # Automated Unit & Integration tests
+```
