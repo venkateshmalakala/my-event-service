@@ -78,10 +78,20 @@ If a message fails processing 3 times, it is rejected and automatically moved to
 ## 📂 Project Structure
 ```bash
 my-event-service/
-├── docker-compose.yml       # Orchestrates RabbitMQ, Producer, and Consumer
-├── .env                     # Configuration (Queue names, Hosts)
+├── .env.example
+├── docker-compose.yml
+├── README.md
 ├── src/
-│   ├── producer/            # Express.js API
-│   └── consumer/            # Worker script (Amqplib)
-└── tests/                   # Automated Unit & Integration tests
+│   ├── producer/
+│   │   ├── Dockerfile
+│   │   ├── app.py          # Flask/FastAPI app, event publishing logic
+│   │   └── requirements.txt
+│   └── consumer/
+│       ├── Dockerfile
+│       ├── consumer.py     # Event consumption and processing logic
+│       └── requirements.txt
+└── tests/
+    ├── unit/             # Unit tests for serialization, retry logic
+    ├── integration/      # Integration tests for queue interaction
+    └── conftest.py       # (Optional) pytest fixtures
 ```
